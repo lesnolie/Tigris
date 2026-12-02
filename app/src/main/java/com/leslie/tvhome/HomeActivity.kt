@@ -100,7 +100,6 @@ class HomeActivity : Activity(), TileAdapter.Listener {
     private var tileStyleSeen = ""
     private var tileIconSeen = 0L
     private var textScaleSeen = 1f
-    private var previousHomeIntentAt = 0L
 
     // Only launches made by this Activity may animate a subsequent return.
     // No attempt is made to animate or inspect another application's window.
@@ -1196,7 +1195,6 @@ class HomeActivity : Activity(), TileAdapter.Listener {
                     if (intent != null) try {
                         startActivity(intent)
                         noteExternalLaunch(app.pkg)
-                        RecentApps.record(this, app.pkg)
                         rememberOpened(app.pkg)
                     } catch (_: Exception) {
                         Toast.makeText(this,
@@ -1455,7 +1453,6 @@ class HomeActivity : Activity(), TileAdapter.Listener {
         try {
             startActivity(intent, opts.toBundle())
             noteExternalLaunch(app.pkg)
-            RecentApps.record(this, app.pkg)
             rememberOpened(app.pkg)
         } catch (e: Exception) {
             Toast.makeText(this, I18n.text(R.string.i18n_homeactivity_005, app.label), Toast.LENGTH_SHORT).show()
@@ -1594,7 +1591,6 @@ class HomeActivity : Activity(), TileAdapter.Listener {
                             startActivity(intent)
                             noteExternalLaunch(app.pkg)
                         }
-                        RecentApps.record(this, app.pkg)
                         rememberOpened(folder.id)
                     }
                 } catch (_: Exception) { Toast.makeText(this, I18n.text(R.string.i18n_homeactivity_024, app.label), Toast.LENGTH_SHORT).show() }
@@ -1784,14 +1780,6 @@ class HomeActivity : Activity(), TileAdapter.Listener {
             return true
         }
         if (shelfKey(event)) return true
-        // APP_SWITCH is only handled when delivered to this Activity. Android often owns
-        // Home/TV key globally; we do not intercept global system buttons.
-        if (code == KeyEvent.KEYCODE_APP_SWITCH) {
-            if (event.action == KeyEvent.ACTION_UP) {
-                AppSwitcherRouter.open(this)
-            }
-            return true
-        }
         if (event.action == KeyEvent.ACTION_DOWN && code == KeyEvent.KEYCODE_DPAD_RIGHT &&
             sheets.isEmpty() && control.isOpen && avatar.isShown && control.atRightEdge()) {
             control.close()
@@ -1835,31 +1823,17 @@ class HomeActivity : Activity(), TileAdapter.Listener {
             val nowGuard = SystemClock.uptimeMillis()
             if (HomeReturnPolicy.canPreserveFocus(outboundLaunch, nowGuard,
                     homeAlreadyVisible = resumed, guardReturn = false, wakeReturn = false)) {
-                previousHomeIntentAt = nowGuard
                 return
             }
             outboundLaunch = null
             return
         }
         val now = SystemClock.uptimeMillis()
-        // A launch performed by the App Switcher cannot be observed here; adopt it once.
-        if (outboundLaunch == null) outboundLaunch = HomeReturnHandoff.take()
         if (HomeReturnPolicy.canPreserveFocus(outboundLaunch, now,
                 homeAlreadyVisible = resumed, guardReturn = false, wakeReturn = false)) {
-            // A HOME press from an app should not snap the Dock to position zero.
-            // Remember it so a quick second Home can still open the switcher; then let
-            // onResume/onWindowFocusChanged restore and settle the launched card.
-            previousHomeIntentAt = now
             return
         }
         outboundLaunch = null
-        val doubleHome = prefs.doubleHomeSwitcher &&
-            DoubleHomePolicy.second(previousHomeIntentAt, now, allowed = !Guard.isXiaomi())
-        previousHomeIntentAt = if (doubleHome) 0L else now
-        if (doubleHome) {
-            AppSwitcherRouter.open(this)
-            return
-        }
         focusedPos = 0
         // Scroll by our own offset: smoothScrollToPosition aligns to the padding and leaves the grid off its resting place.
         grid.smoothScrollBy(0, -scrollY, Motion.ease, 360)
@@ -1928,9 +1902,6 @@ class HomeActivity : Activity(), TileAdapter.Listener {
         ticker.run()
         control.refresh()
         if (shelfShown && !control.isOpen) resumeShelfRotation()
-        // Adopt a launch made by the App Switcher when returning here without a HOME intent
-        // (e.g. the user pressed Back inside the launched app).
-        if (outboundLaunch == null) outboundLaunch = HomeReturnHandoff.take()
         if (outboundLaunch != null) grid.post { revealReturnFocus() }
     }
 

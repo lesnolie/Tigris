@@ -7,6 +7,12 @@ class App : Application() {
         super.onCreate()
         ScreensaverScope.register(this)
         I18n.initialize(this)
+        Updates.executor.execute {
+            val legacyShots = java.io.File(cacheDir, "app_shots")
+            if (legacyShots.exists() && !legacyShots.deleteRecursively()) {
+                android.util.Log.w("TigrisCache", "Could not remove legacy app screenshot cache")
+            }
+        }
         Updates.schedule(this)
         val sp = Updates.prefs(this)
         if (System.currentTimeMillis() - sp.getLong("lastLaunchCheck", 0) > 6 * 60 * 60 * 1000L) {

@@ -21,6 +21,21 @@
 
 ---
 
+## 本地开发：移除内置应用切换器（未发布）
+
+本地源码已移除内置应用切换器、双击 HOME 入口和其他应用的截图任务。HOME 保持回桌面；系统原生最近任务界面由系统处理。Top Shelf 顶部内容与视频壁纸 PixelCopy 保留。应用进程启动后会在后台删除私有 `cache/app_shots`，不清除壁纸、Top Shelf 或其他缓存。
+
+需要 JDK 17+、Android SDK 36，并在 `local.properties` 设置 `sdk.dir`。Windows 在源码目录运行：
+
+```powershell
+.\gradlew.bat --no-daemon :app:testStandardDebugUnitTest :app:testGuardDebugUnitTest :app:lintStandardRelease :app:lintGuardRelease :app:assembleStandardDebug :app:assembleGuardDebug :app:assembleStandardRelease :app:assembleGuardRelease
+# 指定已授权测试设备，按原安装类型选择 Standard 或 Guard
+adb -s <serial> install -r app/build/outputs/apk/standard/debug/app-standard-debug.apk
+adb -s <serial> shell am start -n com.leslie.tvhome/.HomeActivity
+```
+
+Guard 调试包位于 `app/build/outputs/apk/guard/debug/app-guard-debug.apk`。签名不一致报 `INSTALL_FAILED_UPDATE_INCOMPATIBLE` 时保留设备数据，改用签名一致的包，不直接卸载。Gradle 锁文件报拒绝访问时需解决缓存目录权限；`adb devices` 没有设备时不能宣称实机通过。固件未提供原生最近任务界面时，不再回退到 Tigris 卡片。实体 HOME、待机唤醒和开机行为仍需在对应电视验收。
+
 ## 下载哪个安装包？按电视系统和固件选择
 
 > **最新正式版为 v2.0.29。** 修复 HGTV 更新一直提示签名不符、无法更新的问题：Tigris 内置的 HGTV 签名指纹与上游实际签名不一致，现已按上游 1.3.6.2 / 1.3.7 的签名证书重新钉定。详见 [更新说明](docs/releases/v2.0.29.md)。
