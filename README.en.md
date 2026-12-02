@@ -14,7 +14,7 @@ A tvOS-inspired launcher for Android TV, featuring a Liquid Glass Dock, Top Shel
 
 Earlier versions were tested on Sony BRAVIA devices. New firmware-specific takeover fixes and video optimizations still need model-level verification. Other devices and firmware variants may require adjustments.
 
-**Website:** [tigris-tv.pages.dev](https://tigris-tv.pages.dev) · **[v2.0.28 Release](https://github.com/lesnolie/Tigris/releases/tag/v2.0.28)** ([Standard APK](https://github.com/lesnolie/Tigris/releases/download/v2.0.28/Tigris-v2.0.28.apk) · [Compatibility Guard APK](https://github.com/lesnolie/Tigris/releases/download/v2.0.28/Tigris-guard-v2.0.28.apk) · [SHA-256 checksums](https://github.com/lesnolie/Tigris/releases/download/v2.0.28/SHA256SUMS-v2.0.28.txt))
+**Website:** [tigris-tv.pages.dev](https://tigris-tv.pages.dev) · **[v2.0.30 Release](https://github.com/lesnolie/Tigris/releases/tag/v2.0.30)** ([Standard APK](https://github.com/lesnolie/Tigris/releases/download/v2.0.30/Tigris-v2.0.30.apk) · [Compatibility Guard APK](https://github.com/lesnolie/Tigris/releases/download/v2.0.30/Tigris-guard-v2.0.30.apk) · [SHA-256 checksums](https://github.com/lesnolie/Tigris/releases/download/v2.0.30/SHA256SUMS-v2.0.30.txt))
 
 [![Tigris promotional film](docs/screenshots/film.jpg)](https://tigris-tv.pages.dev/#film)
 
@@ -22,7 +22,7 @@ Earlier versions were tested on Sony BRAVIA devices. New firmware-specific takeo
 
 ## Which APK should I install? Check the TV OS and firmware
 
-> **Latest stable release: v2.0.28.** Grouped Home Screen Settings, a clock screen saver in four styles (Neon, Flip, LCD, Minimal) and custom app icons uploaded from your phone. Upgrade with the matching Standard/Guard package. See the [release notes](docs/releases/v2.0.28.md).
+> **Latest version: v2.0.30.** Removes the built-in app switcher and background screenshot capture to eliminate unnecessary capture and image-processing work while other apps run. Native system Recents, Top Shelf and video wallpapers remain available as before. See the [release notes](docs/releases/v2.0.30.md).
 
 | TV / platform | First choice | When to use another build | Important limits |
 |---|---|---|---|
@@ -44,7 +44,9 @@ Earlier versions were tested on Sony BRAVIA devices. New firmware-specific takeo
 
 Version code 47 upgrades v2.0.27 in place with the same signing identity. See the [v2.0.28 release notes](docs/releases/v2.0.28.md).
 
-## v2.0.27: brand banners and stacked app previews
+## v2.0.27: brand banners and stacked app previews (historical)
+
+> The built-in app switcher and screenshot previews were removed in v2.0.30.
 
 - **Home artwork:** uniform 16:9 cards automatically prefer the app's TV banner; missing banners use white cards with original icons. Manual overrides remain. Selection scales to 1.12x without added frames or halos; the Liquid Glass Dock stays.
 - **App switching:** stacked screen cards, Left/Right to choose and OK to open, with the newest task selected first. Missing previews never hide tasks; dark frames remain valid. Menu attempts native Recents.

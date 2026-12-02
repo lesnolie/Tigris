@@ -13,7 +13,7 @@
 > 十二生肖开源系列第三个项目：虎。Tigris 是拉丁语和希腊语里的“老虎”。
 
 - 官网：**[tigris-tv.pages.dev](https://tigris-tv.pages.dev)**
-- 最新正式版：**[v2.0.29 Release](https://github.com/lesnolie/Tigris/releases/tag/v2.0.29)**（[标准版 APK](https://github.com/lesnolie/Tigris/releases/download/v2.0.29/Tigris-v2.0.29.apk) · [兼容守护版 Guard APK](https://github.com/lesnolie/Tigris/releases/download/v2.0.29/Tigris-guard-v2.0.29.apk) · [SHA-256 校验文件](https://github.com/lesnolie/Tigris/releases/download/v2.0.29/SHA256SUMS-v2.0.29.txt)）
+- 最新正式版：**[v2.0.30 Release](https://github.com/lesnolie/Tigris/releases/tag/v2.0.30)**（[标准版 APK](https://github.com/lesnolie/Tigris/releases/download/v2.0.30/Tigris-v2.0.30.apk) · [兼容守护版 Guard APK](https://github.com/lesnolie/Tigris/releases/download/v2.0.30/Tigris-guard-v2.0.30.apk) · [SHA-256 校验文件](https://github.com/lesnolie/Tigris/releases/download/v2.0.30/SHA256SUMS-v2.0.30.txt)）
 
 [![观看 Tigris 宣传片](docs/screenshots/film.jpg)](https://tigris-tv.pages.dev/#film)
 
@@ -21,24 +21,9 @@
 
 ---
 
-## 本地开发：移除内置应用切换器（未发布）
-
-本地源码已移除内置应用切换器、双击 HOME 入口和其他应用的截图任务。HOME 保持回桌面；系统原生最近任务界面由系统处理。Top Shelf 顶部内容与视频壁纸 PixelCopy 保留。应用进程启动后会在后台删除私有 `cache/app_shots`，不清除壁纸、Top Shelf 或其他缓存。
-
-需要 JDK 17+、Android SDK 36，并在 `local.properties` 设置 `sdk.dir`。Windows 在源码目录运行：
-
-```powershell
-.\gradlew.bat --no-daemon :app:testStandardDebugUnitTest :app:testGuardDebugUnitTest :app:lintStandardRelease :app:lintGuardRelease :app:assembleStandardDebug :app:assembleGuardDebug :app:assembleStandardRelease :app:assembleGuardRelease
-# 指定已授权测试设备，按原安装类型选择 Standard 或 Guard
-adb -s <serial> install -r app/build/outputs/apk/standard/debug/app-standard-debug.apk
-adb -s <serial> shell am start -n com.leslie.tvhome/.HomeActivity
-```
-
-Guard 调试包位于 `app/build/outputs/apk/guard/debug/app-guard-debug.apk`。签名不一致报 `INSTALL_FAILED_UPDATE_INCOMPATIBLE` 时保留设备数据，改用签名一致的包，不直接卸载。Gradle 锁文件报拒绝访问时需解决缓存目录权限；`adb devices` 没有设备时不能宣称实机通过。固件未提供原生最近任务界面时，不再回退到 Tigris 卡片。实体 HOME、待机唤醒和开机行为仍需在对应电视验收。
-
 ## 下载哪个安装包？按电视系统和固件选择
 
-> **最新正式版为 v2.0.29。** 修复 HGTV 更新一直提示签名不符、无法更新的问题：Tigris 内置的 HGTV 签名指纹与上游实际签名不一致，现已按上游 1.3.6.2 / 1.3.7 的签名证书重新钉定。详见 [更新说明](docs/releases/v2.0.29.md)。
+> **最新版本 v2.0.30：** 移除内置应用切换器及后台截图机制，减少其他应用运行时不必要的截图与图像处理开销。保留原生系统最近任务行为、Top Shelf 和视频壁纸。详见 [更新说明](docs/releases/v2.0.30.md)。
 
 | 设备 / 系统 | 先选哪个包 | 什么时候换另一种 | 必须注意 |
 |---|---|---|---|
@@ -60,7 +45,9 @@ Guard 调试包位于 `app/build/outputs/apk/guard/debug/app-guard-debug.apk`。
 
 版本码 47，保留签名，可从 v2.0.27 覆盖升级。详见 [v2.0.28 更新说明](docs/releases/v2.0.28.md)。
 
-## v2.0.27：品牌横图与堆叠应用画面
+## v2.0.27：品牌横图与堆叠应用画面（历史版本）
+
+> 内置应用切换器及截图预览已在 v2.0.30 移除。
 
 - **桌面图标**：统一 16:9，自动优先用应用自带品牌 TV banner；没有可用横图时统一白底，保留手动来源设置。去掉额外白框与光晕，选中放大至 1.12 倍，保留 Dock 液态玻璃。
 - **应用切换**：画面卡片堆叠，左右选择、确定打开，默认选中最近使用的任务。没有截图仍可打开，深色画面不再被误删；菜单键可尝试系统切换器。
