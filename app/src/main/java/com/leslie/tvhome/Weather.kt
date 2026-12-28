@@ -21,6 +21,19 @@ object Weather {
     const val MAX_CACHE_MS = 6L * 60 * 60_000
     const val MAX_DAYS = 7
 
+    /** Wind speed units for the card; data is always fetched and cached as km/h. */
+    const val WIND_KMH = "kmh"
+    const val WIND_MS = "ms"
+    const val WIND_MPH = "mph"
+    const val WIND_KN = "kn"
+    val WIND_UNITS = listOf(WIND_KMH, WIND_MS, WIND_MPH, WIND_KN)
+
+    /** Atmospheric pressure units for the card; data is always fetched and cached as hPa. */
+    const val PRESSURE_HPA = "hpa"
+    const val PRESSURE_MMHG = "mmhg"
+    const val PRESSURE_INHG = "inhg"
+    val PRESSURE_UNITS = listOf(PRESSURE_HPA, PRESSURE_MMHG, PRESSURE_INHG)
+
     data class City(val name: String, val latitude: Double, val longitude: Double)
 
     /** One forecast day. Precip in mm, snow in cm, wind km/h, direction in degrees, pressure hPa. */
@@ -187,9 +200,34 @@ object Weather {
     fun temp(celsius: Int, fahrenheit: Boolean): Int =
         if (fahrenheit) (celsius * 9.0 / 5.0 + 32.0).roundToInt() else celsius
 
-    fun windText(kmh: Double, fahrenheit: Boolean): String {
+    /** Wind speed shown independently of the temperature unit; values are km/h from Open-Meteo. */
+    fun windText(kmh: Double, unit: String): String {
         if (kmh < 0) return "—"
-        return if (fahrenheit) "${(kmh * 0.621371).roundToInt()} mph" else "${kmh.roundToInt()} km/h"
+        return when (unit) {
+            WIND_MS -> "${(kmh / 3.6).roundToInt()} m/s"
+            WIND_MPH -> "${(kmh * 0.621371).roundToInt()} mph"
+            WIND_KN -> "${(kmh * 0.539957).roundToInt()} kn"
+            else -> "${kmh.roundToInt()} km/h"
+        }
+    }
+
+    /** Atmospheric pressure shown independently; values are hPa from Open-Meteo. */
+    fun pressureText(hpa: Double, unit: String): String {
+        if (hpa <= 0) return "—"
+        return when (unit) {
+            PRESSURE_MMHG -> "${(hpa * 0.750062).roundToInt()} mmHg"
+            PRESSURE_INHG -> String.format(Locale.US, "%.2f inHg", hpa * 0.0295300)
+            else -> "${hpa.roundToInt()} hPa"
+        }
+    }
+
+    /** Settings labels for the wind and pressure unit cycles. */
+    fun windLabel(unit: String) = when (unit) {
+        WIND_MS -> "m/s"; WIND_MPH -> "mph"; WIND_KN -> "kn"; else -> "km/h"
+    }
+
+    fun pressureLabel(unit: String) = when (unit) {
+        PRESSURE_MMHG -> "mmHg"; PRESSURE_INHG -> "inHg"; else -> "hPa"
     }
 
     /** Short localized weekday for an Open-Meteo ISO date such as 2026-12-28. */

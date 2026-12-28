@@ -29,6 +29,9 @@ class WeatherCardView(context: Context) : View(context) {
     private var fahrenheit = false
     /** 0 = instant conditions only (full-width focus layout); 1..7 = forecast day columns. */
     private var dayCount = 5
+    /** Wind and pressure units chosen in Settings; data itself stays km/h and hPa. */
+    private var windUnit = Weather.WIND_KMH
+    private var pressureUnit = Weather.PRESSURE_HPA
 
     private val radius = dpf(18)
     private val bg = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -62,8 +65,10 @@ class WeatherCardView(context: Context) : View(context) {
 
     fun showPending() { state = STATE_PENDING; reading = null; contentDescription = ""; invalidate() }
     fun showUnavailable() { state = STATE_UNAVAILABLE; reading = null; contentDescription = ""; invalidate() }
-    fun show(r: Weather.Reading, f: Boolean, days: Int = 5) {
+    fun show(r: Weather.Reading, f: Boolean, days: Int = 5,
+             wind: String = Weather.WIND_KMH, pressure: String = Weather.PRESSURE_HPA) {
         state = STATE_DATA; reading = r; fahrenheit = f; dayCount = days
+        windUnit = wind; pressureUnit = pressure
         contentDescription = Weather.format(r, f)
         invalidate()
     }
@@ -93,8 +98,8 @@ class WeatherCardView(context: Context) : View(context) {
         // --- current conditions (left) ---
         val feels = I18n.text(R.string.weather_feels, Weather.temp(r.feelsLike, fahrenheit))
         val humidity = if (r.humidity in 0..100) "${r.humidity}%" else "—"
-        val wind = Weather.windText(r.windKmh, fahrenheit)
-        val pressure = if (r.pressureHpa > 0) r.pressureHpa.roundToInt().toString() else "—"
+        val wind = Weather.windText(r.windKmh, windUnit)
+        val pressure = Weather.pressureText(r.pressureHpa, pressureUnit)
         if (instant) {
             // Full-width focus layout: larger icon and temperature, every metric on one row.
             drawIcon(canvas, pad, dpf(18), dpf(52), r.code)
@@ -193,7 +198,7 @@ class WeatherCardView(context: Context) : View(context) {
         }
         canvas.drawText("·", cx, y, separator)
         cx += separator.measureText("·") + dpf(5)
-        canvas.drawText(I18n.text(R.string.weather_pressure, pressure), cx, y, metric)
+        canvas.drawText(pressure, cx, y, metric)
     }
 
     private fun drawWindArrow(canvas: Canvas, cx: Float, cy: Float, size: Float, dirDegrees: Int) {

@@ -749,8 +749,10 @@ class HomeActivity : Activity(), TileAdapter.Listener {
         val city = Weather.City(name, prefs.weatherLatitude, prefs.weatherLongitude)
         val days = prefs.weatherForecastDays
         syncWeatherCardWidth(days)
-        Weather.cached(this, city, minDays = days)?.let { weatherCard.show(it, prefs.weatherFahrenheit, days) }
-            ?: weatherCard.showUnavailable()
+        Weather.cached(this, city, minDays = days)?.let {
+            weatherCard.show(it, prefs.weatherFahrenheit, days,
+                prefs.weatherWindUnit, prefs.weatherPressureUnit)
+        } ?: weatherCard.showUnavailable()
         val now = System.currentTimeMillis()
         if (weatherLoading || now - lastWeatherAttempt < 2 * 60_000L) return
         weatherLoading = true
@@ -761,7 +763,7 @@ class HomeActivity : Activity(), TileAdapter.Listener {
                 weatherLoading = false
                 if (!isDestroyed && prefs.weatherEnabled && prefs.weatherCity == city.name) {
                     if (observed != null) weatherCard.show(observed, prefs.weatherFahrenheit,
-                        prefs.weatherForecastDays)
+                        prefs.weatherForecastDays, prefs.weatherWindUnit, prefs.weatherPressureUnit)
                     else weatherCard.showUnavailable()
                 }
             }
