@@ -82,7 +82,7 @@ class HomeActivity : Activity(), TileAdapter.Listener {
         if (resumed && (key == "background" || key == "wallpaper_video_revision")) applyBackground()
     }
     private lateinit var header: FrameLayout
-    private lateinit var weatherCard: TextView
+    private lateinit var weatherCard: WeatherCardView
     private var weatherLoading = false
     private var lastWeatherAttempt = 0L
     private lateinit var clockText: TextView
@@ -645,20 +645,13 @@ class HomeActivity : Activity(), TileAdapter.Listener {
         header.addView(icons, FrameLayout.LayoutParams(-2, -2, Gravity.END or Gravity.TOP).apply {
             rightMargin = dp(32); topMargin = dp(26)
         })
-        // Weather is opt-in. The compact translucent card sits below the status icons,
-        // does not steal D-pad focus, and leaves the normal Dock layout unchanged.
-        weatherCard = text(15f, Color.WHITE, weight = 500).apply {
-            maxLines = 2
-            setPadding(dp(17), dp(10), dp(17), dp(10))
-            background = android.graphics.drawable.GradientDrawable().apply {
-                setColor(Color.argb(45, 255, 255, 255))
-                cornerRadius = dp(17).toFloat()
-                setStroke(dp(1), Color.argb(62, 255, 255, 255))
-            }
-            isFocusable = false
+        // Weather is opt-in. The glass card sits below the status icons, does not steal
+        // D-pad focus, and leaves the normal Dock layout unchanged.
+        weatherCard = WeatherCardView(this).apply {
             visibility = if (prefs.weatherEnabled) View.VISIBLE else View.GONE
         }
-        header.addView(weatherCard, FrameLayout.LayoutParams(dp(310), dp(69),
+        header.addView(weatherCard, FrameLayout.LayoutParams(
+            minOf(dp(560), resources.displayMetrics.widthPixels - dp(340)), dp(150),
             Gravity.TOP or Gravity.END).apply {
             rightMargin = dp(31); topMargin = dp(79)
         })
@@ -750,25 +743,41 @@ class HomeActivity : Activity(), TileAdapter.Listener {
         weatherCard.visibility = View.VISIBLE
         val name = prefs.weatherCity
         if (name.isBlank()) {
-            weatherCard.text = I18n.text(R.string.weather_weather_pending)
+            weatherCard.showPending()
             return
         }
         val city = Weather.City(name, prefs.weatherLatitude, prefs.weatherLongitude)
-        Weather.cached(this, city)?.let { weatherCard.text = Weather.format(it, prefs.weatherFahrenheit) }
-            ?: run { weatherCard.text = I18n.text(R.string.weather_weather_unavailable) }
+        val days = prefs.weatherForecastDays
+        syncWeatherCardWidth(days)
+        Weather.cached(this, city, minDays = days)?.let {
+            weatherCard.show(it, prefs.weatherFahrenheit, days,
+                prefs.weatherWindUnit, prefs.weatherPressureUnit)
+        } ?: weatherCard.showUnavailable()
         val now = System.currentTimeMillis()
         if (weatherLoading || now - lastWeatherAttempt < 2 * 60_000L) return
         weatherLoading = true
         lastWeatherAttempt = now
         io.execute {
-            val observed = Weather.load(applicationContext, city)
+            val observed = Weather.load(applicationContext, city, days)
             main.post {
                 weatherLoading = false
                 if (!isDestroyed && prefs.weatherEnabled && prefs.weatherCity == city.name) {
-                    weatherCard.text = observed?.let { Weather.format(it, prefs.weatherFahrenheit) }
-                        ?: I18n.text(R.string.weather_weather_unavailable)
+                    if (observed != null) weatherCard.show(observed, prefs.weatherFahrenheit,
+                        prefs.weatherForecastDays, prefs.weatherWindUnit, prefs.weatherPressureUnit)
+                    else weatherCard.showUnavailable()
                 }
             }
+        }
+    }
+
+    /** Instant mode uses a compact card; forecast mode spreads across the header. */
+    private fun syncWeatherCardWidth(days: Int) {
+        val lp = weatherCard.layoutParams as? FrameLayout.LayoutParams ?: return
+        val target = if (days == 0) dp(350)
+            else minOf(dp(560), resources.displayMetrics.widthPixels - dp(340))
+        if (lp.width != target) {
+            lp.width = target
+            weatherCard.layoutParams = lp
         }
     }
 

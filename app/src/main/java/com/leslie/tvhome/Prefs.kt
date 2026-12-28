@@ -278,6 +278,23 @@ class Prefs(ctx: Context) {
         get() = sp.getString("weather_longitude", "0")!!.toDoubleOrNull() ?: 0.0
         set(v) = sp.edit().putString("weather_longitude", v.toString()).apply()
 
+    /** 0 = instant conditions only; 1..7 = forecast day columns on the card. */
+    var weatherForecastDays: Int
+        get() = sp.getInt("weather_forecast_days", 5).coerceIn(0, 7)
+        set(v) = sp.edit().putInt("weather_forecast_days", v.coerceIn(0, 7)).apply()
+
+    /** Wind speed unit on the card: [Weather.WIND_KMH], [WIND_MS], [WIND_MPH] or [WIND_KN]. */
+    var weatherWindUnit: String
+        get() = sp.getString("weather_wind_unit", Weather.WIND_KMH)!!
+        set(v) = sp.edit().putString("weather_wind_unit",
+            if (Weather.WIND_UNITS.contains(v)) v else Weather.WIND_KMH).apply()
+
+    /** Atmospheric pressure unit: [Weather.PRESSURE_HPA], [PRESSURE_MMHG] or [PRESSURE_INHG]. */
+    var weatherPressureUnit: String
+        get() = sp.getString("weather_pressure_unit", Weather.PRESSURE_HPA)!!
+        set(v) = sp.edit().putString("weather_pressure_unit",
+            if (Weather.PRESSURE_UNITS.contains(v)) v else Weather.PRESSURE_HPA).apply()
+
     /** 24-hour clock ("14:05") instead of "2:05 PM". */
     var clock24: Boolean
         get() = sp.getBoolean("clock_24", false)

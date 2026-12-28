@@ -18,4 +18,15 @@
   <string name="weather_storm">雷雨</string>
   <string name="weather_unit_settings">温度单位</string>
   <string name="weather_unit_help">摄氏度或华氏度。</string>
+  <string name="weather_wind_settings">风速单位</string>
+  <string name="weather_wind_help">千米/小时、米/秒、英里/小时或节。</string>
+  <string name="weather_pressure_settings">气压单位</string>
+  <string name="weather_pressure_help">百帕、毫米汞柱或英寸汞柱。</string>
+  <string name="weather_days_settings">预报天数</string>
+  <string name="weather_days_help">仅显示实时天气，或显示 1–7 天预报。</string>
+  <string name="weather_days_instant">实时</string>
+  <string name="weather_days_value">%1$d 天</string>
+  <string name="weather_feels">体感 %1$d°</string>
+  <string name="weather_humidity">湿度 %1$s</string>
+  <string name="weather_today">今天</string>
 </resources>

@@ -23,7 +23,8 @@ object Features {
     val weather = FeatureSpec(
         id = "weather", name = "Weather", purpose = "Optional city forecast",
         capabilities = emptySet(), settings = setOf("weather_enabled", "weather_city",
-            "weather_latitude", "weather_longitude", "weather_fahrenheit"),
+            "weather_latitude", "weather_longitude", "weather_fahrenheit",
+            "weather_forecast_days", "weather_wind_unit", "weather_pressure_unit"),
         defaultEnabled = false, permissions = setOf("android.permission.INTERNET"),
         fallback = "Use cached forecast; show unavailable without a usable cache",
         lifecycle = "HomeActivity refresh only while enabled; ignore callbacks after destruction",

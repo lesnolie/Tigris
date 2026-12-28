@@ -658,6 +658,23 @@ class SettingsActivity : Activity() {
             { if (prefs.weatherFahrenheit) "°F" else "°C" }) {
             prefs.weatherFahrenheit = !prefs.weatherFahrenheit
         }
+        row(I18n.text(R.string.weather_wind_settings), I18n.text(R.string.weather_wind_help),
+            { Weather.windLabel(prefs.weatherWindUnit) }) {
+            val opts = Weather.WIND_UNITS
+            prefs.weatherWindUnit = opts[(opts.indexOf(prefs.weatherWindUnit) + 1) % opts.size]
+        }
+        row(I18n.text(R.string.weather_pressure_settings), I18n.text(R.string.weather_pressure_help),
+            { Weather.pressureLabel(prefs.weatherPressureUnit) }) {
+            val opts = Weather.PRESSURE_UNITS
+            prefs.weatherPressureUnit = opts[(opts.indexOf(prefs.weatherPressureUnit) + 1) % opts.size]
+        }
+        row(I18n.text(R.string.weather_days_settings), I18n.text(R.string.weather_days_help), {
+            if (prefs.weatherForecastDays == 0) I18n.text(R.string.weather_days_instant)
+            else I18n.text(R.string.weather_days_value, prefs.weatherForecastDays)
+        }) {
+            val opts = listOf(0, 1, 2, 3, 4, 5, 6, 7)
+            prefs.weatherForecastDays = opts[(opts.indexOf(prefs.weatherForecastDays) + 1) % opts.size]
+        }
         row(I18n.text(R.string.weather_city_settings), I18n.text(R.string.weather_city_help),
             { prefs.weatherCity.ifBlank { I18n.text(R.string.weather_city_unknown) } }, chevron = true) { value ->
             selectWeatherCity { city ->
