@@ -278,6 +278,11 @@ class Prefs(ctx: Context) {
         get() = sp.getString("weather_longitude", "0")!!.toDoubleOrNull() ?: 0.0
         set(v) = sp.edit().putString("weather_longitude", v.toString()).apply()
 
+    /** 0 = instant conditions only; 1..7 = forecast day columns on the card. */
+    var weatherForecastDays: Int
+        get() = sp.getInt("weather_forecast_days", 5).coerceIn(0, 7)
+        set(v) = sp.edit().putInt("weather_forecast_days", v.coerceIn(0, 7)).apply()
+
     /** 24-hour clock ("14:05") instead of "2:05 PM". */
     var clock24: Boolean
         get() = sp.getBoolean("clock_24", false)

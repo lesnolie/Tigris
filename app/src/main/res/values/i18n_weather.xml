@@ -18,4 +18,12 @@
   <string name="weather_storm">Thunderstorm</string>
   <string name="weather_unit_settings">Temperature Unit</string>
   <string name="weather_unit_help">Celsius or Fahrenheit.</string>
+  <string name="weather_days_settings">Forecast Days</string>
+  <string name="weather_days_help">Instant conditions only, or 1–7 forecast days on the card.</string>
+  <string name="weather_days_instant">Instant</string>
+  <string name="weather_days_value">%1$d days</string>
+  <string name="weather_feels">Feels %1$d°</string>
+  <string name="weather_humidity">Humidity %1$s</string>
+  <string name="weather_pressure">%1$s hPa</string>
+  <string name="weather_today">Today</string>
 </resources>
