@@ -1627,11 +1627,23 @@ class HomeActivity : Activity(), TileAdapter.Listener {
             }.setNegativeButton(I18n.text(R.string.i18n_homeactivity_038), null).show()
     }
 
+    private fun launchSystemUninstall(pkg: String): Boolean {
+        val uninstall = Intent(Intent.ACTION_DELETE, Uri.parse("package:$pkg"))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val details = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$pkg"))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return runCatching { startActivity(uninstall) }
+            .recoverCatching { startActivity(details) }
+            .isSuccess
+    }
+
     private fun confirmDelete(app: AppEntry, pos: Int) {
         val system = repo.isSystem(app.pkg)
         if (!prefs.adbAuthorized) {
             if (!system) {
-                startActivity(Intent(Intent.ACTION_DELETE, Uri.parse("package:${app.pkg}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                if (!launchSystemUninstall(app.pkg)) {
+                    Toast.makeText(this, I18n.text(R.string.i18n_homeactivity_057, I18n.text(R.string.i18n_homeactivity_058)), Toast.LENGTH_LONG).show()
+                }
                 return
             }
             showSheet(Sheet(root).title(I18n.text(R.string.i18n_homeactivity_039))
@@ -1654,6 +1666,8 @@ class HomeActivity : Activity(), TileAdapter.Listener {
                         if (ok) {
                             if (system) prefs.removed = prefs.removed + app.pkg
                             reload()
+                        } else if (!system && out == null && launchSystemUninstall(app.pkg)) {
+                            // Local ADB unavailable; handed off to the system uninstaller UI.
                         } else Toast.makeText(this, I18n.text(R.string.i18n_homeactivity_057, out?.trim()?.take(80) ?: I18n.text(R.string.i18n_homeactivity_058)), Toast.LENGTH_LONG).show()
                     }
                 }
